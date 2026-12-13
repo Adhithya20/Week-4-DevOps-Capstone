@@ -1,0 +1,77 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: week4-grafana
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: week4-grafana
+  template:
+    metadata:
+      labels:
+        app: week4-grafana
+    spec:
+      containers:
+        - name: grafana
+          image: {{ .Values.monitoring.grafana.image }}
+          ports:
+            - containerPort: 3000
+          env:
+            - name: GF_SECURITY_ADMIN_USER
+              value: admin
+            - name: GF_SECURITY_ADMIN_PASSWORD
+              value: admin
+          volumeMounts:
+            - name: grafana-provisioning
+              mountPath: /etc/grafana/provisioning
+            - name: grafana-dashboard
+              mountPath: /var/lib/grafana/dashboards
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 3000
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 3000
+            initialDelaySeconds: 30
+            periodSeconds: 15
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+      volumes:
+        - name: grafana-provisioning
+          configMap:
+            name: week4-grafana-config
+            items:
+              - key: datasource.yaml
+                path: datasources/datasource.yaml
+              - key: dashboard-provider.yaml
+                path: dashboards/dashboard-provider.yaml
+        - name: grafana-dashboard
+          configMap:
+            name: week4-grafana-config
+            items:
+              - key: dashboard.json
+                path: dashboard.json
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: week4-grafana
+spec:
+  type: ClusterIP
+  selector:
+    app: week4-grafana
+  ports:
+    - port: 3000
+      targetPort: 3000

@@ -1,0 +1,27 @@
+
+replicaCount: 2
+
+image:
+  repository: week4-flask-app
+  tag: v1
+  pullPolicy: IfNotPresent
+
+service:
+  type: NodePort
+  port: 80
+  targetPort: 5000
+
+postgres:
+  image: postgres:16
+  database: taskdb
+  username: postgres
+  storage: 1Gi
+
+monitoring:
+  prometheus:
+    enabled: true
+    image: prom/prometheus:v3.1.0
+  grafana:
+    enabled: true
+    image: grafana/grafana:11.4.0
+
