@@ -1,5 +1,5 @@
 
-name: Flask Docker CI/CD
+name: Week 4 Flask CI/CD
 
 on:
   push:
@@ -42,9 +42,10 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Build Docker image
+      - name: Build and push Week 4 image
         uses: docker/build-push-action@v6
         with:
           context: .
           push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-          tags: ${{ secrets.DOCKERHUB_USERNAME }}/week2-flask-postgres:${{ github.sha }}
+          tags: adhithyasidharthan/week4-flask-app:${{ github.sha }}
+
