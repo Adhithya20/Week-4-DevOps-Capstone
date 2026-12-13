@@ -58,3 +58,20 @@ jobs:
           push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
           tags: adhithyasidharthan/week4-flask-app:${{ github.sha }}
 
+  deploy-to-minikube:
+    needs: test-and-build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Verify Minikube connection
+        run: |
+          kubectl config current-context
+          kubectl get nodes
+
+      - name: Deploy using Helm
+        run: |
+          helm upgrade --install week4 ./week4-chart --namespace week4 --set image.repository=adhithyasidharthan/week4-flask-app --set image.tag=${{ github.sha }} --set image.pullPolicy=Always --wait --timeout 5m
