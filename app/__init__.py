@@ -1,6 +1,8 @@
+
 import os
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
+from app.metrics import register_metrics
 
 db = SQLAlchemy()
 
@@ -21,5 +23,7 @@ def create_app(test_config=None):
 
     from app.routes import main
     app.register_blueprint(main)
+
+    register_metrics(app)
 
     return app
