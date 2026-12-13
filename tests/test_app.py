@@ -1,3 +1,4 @@
+
 def test_health(client):
     response = client.get("/health")
 
@@ -22,3 +23,11 @@ def test_create_todo_requires_title(client):
     response = client.post("/todos", json={})
 
     assert response.status_code == 400
+
+
+def test_metrics_endpoint(client):
+    response = client.get("/metrics")
+
+    assert response.status_code == 200
+    assert b"flask_http_requests_total" in response.data
+    assert b"flask_http_request_duration_seconds" in response.data
